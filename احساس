@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mini War</title>
+<style>
+body { margin:0; background:#111; color:white; font-family:sans-serif; text-align:center; }
+canvas { background:#222; display:block; margin:auto; }
+</style>
+</head>
+<body>
+<h2>🎮 Mini War</h2>
+<p>اضغطي على الشاشة لإطلاق النار</p>
+<canvas id="game" width="360" height="600"></canvas>
+
+<script>
+const c = document.getElementById("game");
+const ctx = c.getContext("2d");
+
+let player = { x:180, y:500, r:15 };
+let bullets = [];
+let enemies = [];
+let score = 0;
+
+function spawnEnemy(){
+  enemies.push({ x:Math.random()*360, y:-20, r:15 });
+}
+setInterval(spawnEnemy,1000);
+
+c.addEventListener("click",()=>{
+  bullets.push({ x:player.x, y:player.y });
+});
+
+function loop(){
+  ctx.clearRect(0,0,360,600);
+
+  // player
+  ctx.fillStyle="lime";
+  ctx.beginPath();
+  ctx.arc(player.x,player.y,player.r,0,Math.PI*2);
+  ctx.fill();
+
+  // bullets
+  ctx.fillStyle="yellow";
+  bullets.forEach(b=>{
+    b.y-=6;
+    ctx.fillRect(b.x-2,b.y,4,10);
+  });
+
+  // enemies
+  ctx.fillStyle="red";
+  enemies.forEach(e=>{
+    e.y+=2;
+    ctx.beginPath();
+    ctx.arc(e.x,e.y,e.r,0,Math.PI*2);
+    ctx.fill();
+  });
+
+  // collision
+  enemies = enemies.filter(e=>{
+    for(let b of bullets){
+      let dx=e.x-b.x, dy=e.y-b.y;
+      if(Math.sqrt(dx*dx+dy*dy)<15){
+        score++;
+        return false;
+      }
+    }
+    return e.y<620;
+  });
+
+  ctx.fillStyle="white";
+  ctx.fillText("Score: "+score,10,20);
+
+  requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>
